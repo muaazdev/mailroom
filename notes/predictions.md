@@ -52,3 +52,7 @@ Written before each run. Never changed afterwards.
 - A reader sees **20** characters in "👍🏽 Thanks for joining" (the thumb is one picture).
 - Python's len() says **21**: 👍🏽 is two code points, the thumb and the skin tone.
 - Decision: count what Python's len() counts. It is stricter, simple, and the same in every tool.
+
+## Step 8: one file per job
+- Every test file's import line breaks (3 files), because the functions move into modules. Nothing else in the tests should change.
+- The send-date code goes in its own module too (schedule.py).

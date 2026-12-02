@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from mailroom import check_issue
+from mailroom.checks import check_issue
 
 ISSUE = Path("issues/issue-01.md").read_text(encoding="utf-8")
 PREVIEW_91 = "Preview: " + "a" * 91
