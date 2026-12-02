@@ -6,6 +6,7 @@ from datetime import date
 from mailroom.checks import check_issue
 from mailroom.errors import MailroomError, Problem
 from mailroom.issue import Issue
+from mailroom.plan import Plan, build_plan, read_plan, write_plan
 from mailroom.schedule import next_send
 from mailroom.subscribers import (
     Subscriber,
@@ -17,6 +18,7 @@ from mailroom.subscribers import (
 )
 
 SUBSCRIBERS = "data/subscribers.csv"
+PLAN = "outbox/plan.json"
 
 
 def print_problems(problems: list[Problem]) -> None:
@@ -51,11 +53,7 @@ def cmd_next_send(args: argparse.Namespace, run_date: date) -> int:
 
 
 def cmd_check(args: argparse.Namespace, run_date: date) -> int:
-    path: str = args.issue
-    try:
-        issue = Issue.from_file(path)
-    except FileNotFoundError:
-        raise MailroomError(f"No such file: {path}") from None
+    issue = read_issue(args.issue)
     problems = check_issue(issue)
     for problem in problems:
         print(problem)
@@ -73,6 +71,47 @@ def cmd_import(args: argparse.Namespace, run_date: date) -> int:
         print(f"rejected  {problem}")
     print(f"{len(loaded.good)} accepted, {len(loaded.problems)} problem(s)")
     return 1 if loaded.problems else 0
+
+
+def read_issue(path: str) -> Issue:
+    try:
+        return Issue.from_file(path)
+    except FileNotFoundError:
+        raise MailroomError(f"No such file: {path}") from None
+
+
+def make_plan(args: argparse.Namespace, run_date: date) -> Plan | None:
+    """The plan to send: read back from --from-plan, or built from a checked issue."""
+    if args.from_plan:
+        return read_plan(args.from_plan)
+    if not args.issue:
+        raise MailroomError("Give an issue file, or --from-plan with a plan file.")
+    issue = read_issue(args.issue)
+    problems = check_issue(issue)
+    if problems:
+        print("The issue fails the check, so nothing was planned or sent:", file=sys.stderr)
+        for problem in problems:
+            print(f"  {problem}", file=sys.stderr)
+        return None
+    loaded = load_subscribers(args.subscribers, run_date)
+    if loaded.problems:
+        print_problems(loaded.problems)
+        return None
+    plan = build_plan(args.issue, issue, loaded.good, run_date)
+    write_plan(plan, args.plan)
+    print(f"Plan: {len(plan.entries)} emails for {plan.run_date}, written to {args.plan}")
+    return plan
+
+
+def cmd_send(args: argparse.Namespace, run_date: date) -> int:
+    plan = make_plan(args, run_date)
+    if plan is None:
+        return 1
+    if args.dry_run:
+        if args.from_plan:
+            print(f"Plan OK: {len(plan.entries)} emails for {plan.run_date}")
+        return 0
+    raise MailroomError("Sending is not built yet. Use --dry-run.")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -103,6 +142,14 @@ def build_parser() -> argparse.ArgumentParser:
     imp.add_argument("file")
     imp.add_argument("--strict", action="store_true", help="stop at the first problem")
     imp.set_defaults(run=cmd_import)
+
+    send = command("send", "check the issue, plan every email, and send")
+    send.add_argument("issue", nargs="?")
+    send.add_argument("--from-plan", help="read a plan back, check it again, and use it")
+    send.add_argument("--dry-run", action="store_true", help="write the plan, send nothing")
+    send.add_argument("--plan", default=PLAN, help="where to write the plan")
+    send.add_argument("--subscribers", default=SUBSCRIBERS)
+    send.set_defaults(run=cmd_send)
     return parser
 
 
