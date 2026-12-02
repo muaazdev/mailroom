@@ -21,7 +21,11 @@ def check_subject(issue: Issue) -> list[str]:
 
 
 def check_preview(issue: Issue) -> list[str]:
-    return check_length("Preview", issue.preview, PREVIEW_LIMIT, "The second line must be a Preview: line.")
+    problems = check_length("Preview", issue.preview, PREVIEW_LIMIT, "The second line must be a Preview: line.")
+    subject, preview = (issue.subject or "").strip().lower(), (issue.preview or "").strip().lower()
+    if not problems and subject and preview.startswith(subject):
+        problems.append("Preview: repeats the subject. Use the preview to say something new.")
+    return problems
 
 
 def check_greeting(issue: Issue) -> list[str]:
