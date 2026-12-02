@@ -91,3 +91,8 @@ Written before each run. Never changed afterwards.
 - {{company_address}} → `12 Leaf Lane, Portland, OR 97201`. {{unsubscribe_url}} → `https://kettlebird.example/unsubscribe`.
 - 24 entries; the first goes to ayesha.khan@example.com and says "Hi Ayesha". An issue that fails the check writes no plan.
 - json.dumps on a date raises `TypeError: Object of type date is not JSON serializable`.
+
+## Step 15: send one email
+- A good email: status **200**, and a body with one field, `{"id": "..."}`.
+- The key goes in the `Authorization: Bearer ...` header, never in the address (addresses end up in logs).
+- sara.ali@gmail.com and RESEND_API_URL=https://api.resend.com are both refused before any request is made.
