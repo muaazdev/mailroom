@@ -96,3 +96,9 @@ Written before each run. Never changed afterwards.
 - A good email: status **200**, and a body with one field, `{"id": "..."}`.
 - The key goes in the `Authorization: Bearer ...` header, never in the address (addresses end up in logs).
 - sara.ali@gmail.com and RESEND_API_URL=https://api.resend.com are both refused before any request is made.
+
+## Step 16: when the server says no
+- No subject: **422** `{"statusCode":422,"name":"validation_error","message":"Missing required field: subject"}`.
+- An unknown id: **404** `{"statusCode":404,"name":"not_found","message":"Email not found"}`.
+- Server switched off: no status code at all, `httpx.ConnectError` (connection refused).
+- The real service with a wrong key: **401**. Never retried: the same key will fail the same way.
