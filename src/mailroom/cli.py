@@ -10,6 +10,7 @@ from mailroom.client import MailClient
 from mailroom.errors import MailroomError, Problem
 from mailroom.issue import Issue
 from mailroom.plan import Plan, build_plan, read_plan, write_plan
+from mailroom.report import read_sent, summarize, write_sent
 from mailroom.schedule import next_send
 from mailroom.sender import send_plan
 from mailroom.settings import api_settings
@@ -24,6 +25,7 @@ from mailroom.subscribers import (
 
 SUBSCRIBERS = "data/subscribers.csv"
 PLAN = "outbox/plan.json"
+SENT = "outbox/sent.json"
 
 
 def print_problems(problems: list[Problem]) -> None:
@@ -85,6 +87,19 @@ def read_issue(path: str) -> Issue:
         raise MailroomError(f"No such file: {path}") from None
 
 
+def build_plan_for(issue_path: str, subscribers_path: str, run_date: str) -> Plan:
+    """A plan for a checked issue and a clean subscribers file, or MailroomError."""
+    when = date.fromisoformat(run_date)
+    issue = read_issue(issue_path)
+    problems = check_issue(issue)
+    if problems:
+        raise MailroomError(f"{issue_path} fails the check: {problems[0]}")
+    loaded = load_subscribers(subscribers_path, when)
+    if loaded.problems:
+        raise MailroomError(f"{subscribers_path} has problems: {loaded.problems[0]}")
+    return build_plan(issue_path, issue, loaded.good, when)
+
+
 def make_plan(args: argparse.Namespace, run_date: date) -> Plan | None:
     """The plan to send: read back from --from-plan, or built from a checked issue."""
     if args.from_plan:
@@ -124,11 +139,28 @@ def cmd_send(args: argparse.Namespace, run_date: date) -> int:
         send_plan(plan, api_settings(), args.at_once, args.latency, on_retry=on_retry)
     )
     seconds = time.perf_counter() - started
+    write_sent(plan, results, args.sent)
     failed = [r for r in results if not r.ok]
     print(f"Sent {len(results) - len(failed)} of {len(results)} in {seconds:.1f} s ({args.at_once} at a time)")
     for result in failed:
         print(f"  failed: {result.to}: {result.error}", file=sys.stderr)
+    print(f"Send log written to {args.sent}. See it with: uv run mailroom report")
     return 1 if failed else 0
+
+
+def cmd_report(args: argparse.Namespace, run_date: date) -> int:
+    log = read_sent(args.sent)
+    report = summarize(log)
+    print(f"Issue {log.issue}, sent for {log.run_date}:")
+    for group, count in report.by_group.items():
+        print(f"  {group}: {count}")
+    if report.failures:
+        print(f"Failures: {len(report.failures)}")
+        for failure in report.failures:
+            print(f"  {failure.to}: {failure.error}")
+        return 1
+    print("Failures: none")
+    return 0
 
 
 def cmd_send_one(args: argparse.Namespace, run_date: date) -> int:
@@ -191,7 +223,12 @@ def build_parser() -> argparse.ArgumentParser:
     send.add_argument("--subscribers", default=SUBSCRIBERS)
     send.add_argument("--latency", type=float, default=0.0, help="seconds to wait before each request")
     send.add_argument("--at-once", type=int, default=1, help="how many requests may run at the same time")
+    send.add_argument("--sent", default=SENT, help="where to write the send log")
     send.set_defaults(run=cmd_send)
+
+    rep = command("report", "how many emails each group got, and any failures")
+    rep.add_argument("--sent", default=SENT)
+    rep.set_defaults(run=cmd_report)
 
     one = command("send-one", "send one email to the practice server")
     one.add_argument("issue")
