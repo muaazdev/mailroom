@@ -38,3 +38,15 @@ def test_no_footer_and_no_greeting_are_two_problems() -> None:
     text = ISSUE.replace("Hi {{first_name}},", "Hello,")
     text = text.split("You're getting this because")[0]
     assert len(check_issue(Issue(text))) == 2
+
+
+def test_a_preview_that_repeats_the_subject_is_a_problem() -> None:
+    text = ISSUE.replace(ISSUE.splitlines()[1], "Preview: The Steep Club opens Monday")
+    problems = check_issue(Issue(text))
+    assert len(problems) == 1
+    assert "repeats the subject" in problems[0]
+
+
+def test_a_preview_that_starts_with_the_subject_is_a_problem_whatever_the_case() -> None:
+    text = ISSUE.replace(ISSUE.splitlines()[1], "Preview: the steep club opens monday. Founding members get a free box.")
+    assert any("repeats the subject" in p for p in check_issue(Issue(text)))

@@ -118,3 +118,7 @@ Written before each run. Never changed afterwards.
 ## Step 19: your first pull request
 - Files the report touches: src/mailroom/report.py (new), plan.py (each entry needs its group), cli.py (write sent.json, the report command), tests/test_report.py, AGENTS.md, notes/predictions.md.
 - After a send to all 24, the report says 8 per group and no failures.
+
+## Step 20: evidence, not "done"
+- New rule: the preview must not repeat the subject.
+- Tests catch: a preview equal to the subject, or one that starts with the whole subject. The type checker catches: nothing about this rule (both are `str | None`). Only a person catches: a preview that says the same thing in other words.
