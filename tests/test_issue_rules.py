@@ -24,14 +24,24 @@ def test_no_first_name_greeting_is_one_problem() -> None:
     assert "first_name" in problems[0]
 
 
-def test_two_links_is_one_problem_even_if_one_is_http() -> None:
+def test_two_links_one_of_them_http_is_two_problems() -> None:
+    # Changed on purpose in step 24 (my decision): an http:// link is a problem of its own,
+    # so two links, one of them http://, is two problems. It used to be one.
     text = ISSUE.replace(
         "[Join The Steep Club](https://kettlebird.example/steep-club)",
         "[Join The Steep Club](https://kettlebird.example/steep-club)\n[Our teas](http://kettlebird.example/teas)",
     )
     problems = check_issue(Issue(text))
+    assert len(problems) == 2
+    assert any("found 2 links" in p for p in problems)
+    assert any("https" in p for p in problems)
+
+
+def test_an_http_link_is_a_problem() -> None:
+    text = ISSUE.replace("(https://kettlebird.example/steep-club)", "(http://kettlebird.example/steep-club)")
+    problems = check_issue(Issue(text))
     assert len(problems) == 1
-    assert "link" in problems[0]
+    assert "https" in problems[0]
 
 
 def test_no_footer_and_no_greeting_are_two_problems() -> None:
