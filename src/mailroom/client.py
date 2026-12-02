@@ -93,9 +93,10 @@ class MailClient:
         except httpx.ConnectError:
             raise not_running(self.settings) from None
 
-    def send(self, to: str, subject: str, text: str) -> Sent:
+    def send(self, to: str, subject: str, text: str, idempotency_key: str | None = None) -> Sent:
         guard_recipients([to])
-        response = self._request("POST", "/emails", json=email_payload(to, subject, text))
+        headers = {"Idempotency-Key": idempotency_key} if idempotency_key else {}
+        response = self._request("POST", "/emails", json=email_payload(to, subject, text), headers=headers)
         check_response(response)
         return Sent(response.status_code, response.json()["id"])
 
