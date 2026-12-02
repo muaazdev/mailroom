@@ -3,11 +3,15 @@ import argparse
 import sys
 from datetime import date
 
+import httpx
+
 from mailroom.checks import check_issue
+from mailroom.client import MailClient, not_running
 from mailroom.errors import MailroomError, Problem
 from mailroom.issue import Issue
 from mailroom.plan import Plan, build_plan, read_plan, write_plan
 from mailroom.schedule import next_send
+from mailroom.settings import api_settings
 from mailroom.subscribers import (
     Subscriber,
     count_by_group,
@@ -114,6 +118,26 @@ def cmd_send(args: argparse.Namespace, run_date: date) -> int:
     raise MailroomError("Sending is not built yet. Use --dry-run.")
 
 
+def cmd_send_one(args: argparse.Namespace, run_date: date) -> int:
+    issue = read_issue(args.issue)
+    problems = check_issue(issue)
+    if problems:
+        for problem in problems:
+            print(problem, file=sys.stderr)
+        return 1
+    settings = api_settings()
+    client = MailClient(settings)
+    text = issue.personalize("Friend")
+    try:
+        sent = client.send(args.to, issue.subject or "", text)
+        print(f"Sent: status {sent.status_code}, id {sent.id}")
+        email = client.get(sent.id)
+    except httpx.ConnectError:
+        raise not_running(settings) from None
+    print(f"Server says: {email.get('last_event') or email.get('status')}, created at {email.get('created_at')}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mailroom", description="Mailroom for Kettlebird Tea's Steep Club newsletter."
@@ -150,6 +174,11 @@ def build_parser() -> argparse.ArgumentParser:
     send.add_argument("--plan", default=PLAN, help="where to write the plan")
     send.add_argument("--subscribers", default=SUBSCRIBERS)
     send.set_defaults(run=cmd_send)
+
+    one = command("send-one", "send one email to the practice server")
+    one.add_argument("issue")
+    one.add_argument("--to", required=True)
+    one.set_defaults(run=cmd_send_one)
     return parser
 
 
