@@ -10,7 +10,7 @@
 - Keep every change small enough to explain in one sentence.
 
 ## How I learn
-- I am new to Python. I have completed up to 14.8 of https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/ and chapter 14 (https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/) and I update this number as I learn.
+- I am new to Python. I have completed up to 14.9 of https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/ and chapter 14 (https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/) and I update this number as I learn.
 - Write only with what I have learned. If something new would really help, stop and tell me its name in one line. I decide.
 - When the code uses something new, show me that piece first and ask me to predict what it does. Stay quiet while I guess. Then run it, and explain a line only when I ask.
 
@@ -31,3 +31,5 @@
 - The key and the server's address come from the environment (RESEND_API_KEY, RESEND_API_URL). Sending works only against localhost, and only to @example.com and @resend.dev.
 - Handle each status on purpose. Never retry a 4xx.
 - Send with a limit on how many at once (`--at-once`). Results keep the plan's order.
+- Retry only what can succeed later (no connection, a timeout, 429, 5xx), at most 3 tries with growing waits. Every send has an idempotency key made from the issue and the recipient.
+- Mailroom sends with httpx, not the resend SDK: we need async with a limit, our own retries and our guards in one place (docs/sdk-notes.md).

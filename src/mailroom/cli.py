@@ -117,7 +117,12 @@ def cmd_send(args: argparse.Namespace, run_date: date) -> int:
             print(f"Plan OK: {len(plan.entries)} emails for {plan.run_date}")
         return 0
     started = time.perf_counter()
-    results = asyncio.run(send_plan(plan, api_settings(), args.at_once, args.latency))
+    def on_retry(to: str, attempt: int, wait: float, why: str) -> None:
+        print(f"  retry: {to}: try {attempt} of 3 in {wait:.1f} s ({why})", file=sys.stderr)
+
+    results = asyncio.run(
+        send_plan(plan, api_settings(), args.at_once, args.latency, on_retry=on_retry)
+    )
     seconds = time.perf_counter() - started
     failed = [r for r in results if not r.ok]
     print(f"Sent {len(results) - len(failed)} of {len(results)} in {seconds:.1f} s ({args.at_once} at a time)")
@@ -136,7 +141,7 @@ def cmd_send_one(args: argparse.Namespace, run_date: date) -> int:
     client = MailClient(api_settings())
     text = issue.personalize("Friend")
     subject: str = (issue.subject or "") if args.subject is None else args.subject
-    sent = client.send(args.to, subject, text)
+    sent = client.send(args.to, subject, text, args.key)
     print(f"Sent: status {sent.status_code}, id {sent.id}")
     email = client.get(sent.id)
     print(f"Server says: {email.get('last_event') or email.get('status')}, created at {email.get('created_at')}")
@@ -192,6 +197,7 @@ def build_parser() -> argparse.ArgumentParser:
     one.add_argument("issue")
     one.add_argument("--to", required=True)
     one.add_argument("--subject", help="send with this subject instead of the issue's (for testing)")
+    one.add_argument("--key", help="an Idempotency-Key for this send")
     one.set_defaults(run=cmd_send_one)
 
     get = command("get", "fetch one email from the server by its id")
