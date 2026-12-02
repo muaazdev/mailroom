@@ -56,3 +56,9 @@ uv run pyright
 ```
 
 Rules for people and agents: AGENTS.md. What a reviewer checks: REVIEW.md.
+
+## Step 26: Mailroom guards the Email Studio
+
+Saving an email with a 56-character subject in the studio: Mailroom's PostToolUse hook reports it, and Claude stops to ask.
+
+![Mailroom's hook catching a 56-character subject](docs/step-26-hook.png)
