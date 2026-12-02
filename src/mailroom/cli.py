@@ -1,6 +1,7 @@
 """The command line. The only module that prints, or reads today's date."""
 import argparse
 import asyncio
+import json
 import sys
 import time
 from datetime import date
@@ -8,6 +9,7 @@ from datetime import date
 from mailroom.checks import check_issue
 from mailroom.client import MailClient
 from mailroom.errors import MailroomError, Problem
+from mailroom.guard import guard_problems
 from mailroom.issue import Issue
 from mailroom.plan import Plan, build_plan, read_plan, write_plan
 from mailroom.report import read_sent, summarize, write_sent
@@ -186,6 +188,19 @@ def cmd_get(args: argparse.Namespace, run_date: date) -> int:
     return 0
 
 
+def cmd_guard(args: argparse.Namespace, run_date: date) -> int:
+    """For a Claude Code hook: exit 2 blocks the tool call, and Claude reads standard error."""
+    try:
+        call = json.loads(sys.stdin.read())
+    except json.JSONDecodeError:
+        print("Blocked by mailroom guard: could not read the tool call, so it was stopped to be safe.", file=sys.stderr)
+        return 2
+    problems = guard_problems(call)
+    for problem in problems:
+        print(f"Blocked by mailroom guard: {problem}", file=sys.stderr)
+    return 2 if problems else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mailroom", description="Mailroom for Kettlebird Tea's Steep Club newsletter."
@@ -240,6 +255,8 @@ def build_parser() -> argparse.ArgumentParser:
     get = command("get", "fetch one email from the server by its id")
     get.add_argument("id")
     get.set_defaults(run=cmd_get)
+
+    command("guard", "check a Claude Code hook's tool call (JSON on stdin)").set_defaults(run=cmd_guard)
     return parser
 
 
