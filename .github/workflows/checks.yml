@@ -1,0 +1,36 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Types
+        if: ${{ !cancelled() }}
+        run: uv run pyright
+
+      - name: Check every issue
+        if: ${{ !cancelled() }}
+        run: |
+          status=0
+          for issue in issues/*.md; do
+            echo "== $issue"
+            uv run mailroom check "$issue" || status=1
+          done
+          exit $status
