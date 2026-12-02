@@ -30,6 +30,39 @@ def guard_server(url: str) -> None:
         raise MailroomError(f"Refused to send through {url}: sending works only against localhost.")
 
 
+class ApiError(MailroomError):
+    """The server answered, and said no. Never retried: the same request fails the same way."""
+
+    def __init__(self, status: int, message: str) -> None:
+        super().__init__(message)
+        self.status = status
+
+
+def server_message(response: httpx.Response) -> str:
+    """The error body has statusCode, name and message. Show the name and the message."""
+    try:
+        body = response.json()
+        return f"{body.get('name', 'error')}: {body.get('message', response.text)}"
+    except ValueError:
+        return response.text or response.reason_phrase
+
+
+def check_response(response: httpx.Response, email_id: str | None = None) -> None:
+    """Handle each status on purpose."""
+    status = response.status_code
+    if status < 400:
+        return
+    if status == 401:
+        raise ApiError(status, f"The server refused the key (401, {server_message(response)}). Check RESEND_API_KEY.")
+    if status == 404:
+        raise ApiError(status, f"No email with id {email_id} (404).")
+    if status == 409:
+        raise ApiError(status, f"The idempotency key was already used for a different email (409, {server_message(response)}).")
+    if status == 422:
+        raise ApiError(status, f"The server refused the email (422, {server_message(response)}).")
+    raise ApiError(status, f"The server answered {status} ({server_message(response)}).")
+
+
 @dataclass(frozen=True)
 class Sent:
     status_code: int
@@ -54,15 +87,21 @@ class MailClient:
             transport=transport,
         )
 
+    def _request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
+        try:
+            return self.http.request(method, path, **kwargs)
+        except httpx.ConnectError:
+            raise not_running(self.settings) from None
+
     def send(self, to: str, subject: str, text: str) -> Sent:
         guard_recipients([to])
-        response = self.http.post("/emails", json=email_payload(to, subject, text))
-        response.raise_for_status()
+        response = self._request("POST", "/emails", json=email_payload(to, subject, text))
+        check_response(response)
         return Sent(response.status_code, response.json()["id"])
 
     def get(self, email_id: str) -> dict[str, Any]:
-        response = self.http.get(f"/emails/{email_id}")
-        response.raise_for_status()
+        response = self._request("GET", f"/emails/{email_id}")
+        check_response(response, email_id)
         return response.json()
 
 

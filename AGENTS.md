@@ -29,3 +29,4 @@
 - Report every problem with its line. No traceback for a user's mistake: a missing file or wrong columns is one plain sentence and exit code 2; bad rows are a report and exit code 1.
 - JSON read from a file is outside data: it goes through a model too. outbox/ stays out of git.
 - The key and the server's address come from the environment (RESEND_API_KEY, RESEND_API_URL). Sending works only against localhost, and only to @example.com and @resend.dev.
+- Handle each status on purpose. Never retry a 4xx.
