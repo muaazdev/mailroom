@@ -125,3 +125,6 @@ Written before each run. Never changed afterwards.
 
 ## Step 21: checks that block
 - A PR that only gives the issue a 56-character subject: the `checks` job fails at "Check every issue" (`Subject: too long, 56 characters (limit 50).`), and with main protected GitHub will **not** allow the merge.
+
+## Step 22: a reviewer that reads your rules
+- Rules no test can catch: never change an expected answer; no real addresses in new data or docs; the key never in the code; only cli.py prints (a test could, but none does); evidence in the PR; one change per PR.
