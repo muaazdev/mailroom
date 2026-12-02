@@ -17,3 +17,9 @@ Written before each run. Never changed afterwards.
 - Run date 2026-11-20. "The last 30 days" starts on 2026-10-21 and **includes** it: someone who joined on 21 October counts.
 - By hand: Amara 10-21, Noah 10-28, Zainab 11-03, Mateo 11-09, Elif 11-14, Yusuf 11-17, Kwame 11-19 → **7**.
 - First Monday of December 2026: **2026-12-07** (1 December is a Tuesday). The send after that: **2027-01-04**.
+
+## Step 3: the 30th of February
+- Yes, it crashes. Last line: `ValueError: day is out of range for month`.
+- The lowest line in my file is in `joined_on_or_after`, on `date.fromisoformat(...)`.
+- The error does **not** say which row it was. That is a problem for later (step 13).
+- Fix the data, not the code: the code was right to refuse a day that does not exist.
