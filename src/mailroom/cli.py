@@ -4,13 +4,13 @@ import sys
 from datetime import date
 
 from mailroom.checks import check_issue
+from mailroom.issue import Issue
 from mailroom.schedule import next_send
 from mailroom.subscribers import count_by_group, count_consented, joined_on_or_after, joined_since, read_subscribers
 
 
 def run_check(path: str) -> None:
-    with open(path, encoding="utf-8") as file:
-        problems = check_issue(file.read())
+    problems = check_issue(Issue.from_file(path))
     if problems:
         for problem in problems:
             print(problem)

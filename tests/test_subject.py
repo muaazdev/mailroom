@@ -1,8 +1,9 @@
 from mailroom.checks import check_subject
+from mailroom.issue import Issue
 
 
-def issue(subject_line: str) -> str:
-    return f"{subject_line}\nPreview: A short preview.\n\nHi {{{{first_name}}}},\n"
+def issue(subject_line: str) -> Issue:
+    return Issue(f"{subject_line}\nPreview: A short preview.\n\nHi {{{{first_name}}}},\n")
 
 
 def test_a_short_subject_has_no_problems() -> None:
@@ -32,7 +33,7 @@ def test_a_subject_of_only_spaces_is_empty() -> None:
 
 
 def test_an_issue_without_a_subject_line_is_a_problem() -> None:
-    problems = check_subject("Preview: A short preview.\n\nHi {{first_name}},\n")
+    problems = check_subject(Issue("Preview: A short preview.\n\nHi {{first_name}},\n"))
     assert len(problems) == 1
     assert "missing" in problems[0]
 

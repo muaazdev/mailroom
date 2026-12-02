@@ -26,7 +26,7 @@ def test_finds_7_who_joined_in_the_last_30_days() -> None:
 
 def test_someone_who_joined_exactly_30_days_ago_counts() -> None:
     new = joined_since(read_subscribers(SUBSCRIBERS), date(2026, 11, 20), 30)
-    assert "Amara" in [s["first_name"] for s in new]
+    assert "Amara" in [s.first_name for s in new]
 
 
 def test_next_send_is_the_first_monday_of_next_month() -> None:
