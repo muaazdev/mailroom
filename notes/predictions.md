@@ -108,3 +108,9 @@ Written before each run. Never changed afterwards.
 - Five at a time: ceil(24 / 5) = 5 rounds × 0.3 = **about 1.5 s**.
 - --at-once 1 is the same as one by one (~7.2 s). --at-once 24: one round, **about 0.3 s**.
 - With no limit and 10,000 subscribers we would open 10,000 requests at once: the server (or our machine) says no.
+
+## Step 18: the vendor's own library
+- Prediction: the SDK does **not** retry, and waits **30 s** before giving up.
+- Found in resend 2.56.2: no retry anywhere; `RequestsClient(timeout: int = 30)`. It reads RESEND_API_URL once, at import time, and has no localhost guard of its own.
+- Without an idempotency key, a retry after a timeout can send twice: the first request may have reached the server even though we never saw the answer.
+- Decision: Mailroom keeps **httpx**. We need async sending with a limit, our own retries, and our guards in one place; the SDK's send is synchronous and adds nothing we use.

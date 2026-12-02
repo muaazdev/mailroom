@@ -20,6 +20,7 @@ build-backend = "uv_build"
 dev = [
     "pyright>=1.1.414",
     "pytest>=9.2.0",
+    "resend>=2.56.2",
 ]
 
 [tool.pytest.ini_options]
