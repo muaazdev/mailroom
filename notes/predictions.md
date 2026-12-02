@@ -47,3 +47,8 @@ Written before each run. Never changed afterwards.
 | two links (one of them `http://`) | one problem: an http:// link still counts as a link |
 | no footer, and no greeting | two problems |
 - `{{unsubscribe_url}}` is not a link: a link is written `[text](http...)`.
+
+## Step 7: how long is an emoji?
+- A reader sees **20** characters in "👍🏽 Thanks for joining" (the thumb is one picture).
+- Python's len() says **21**: 👍🏽 is two code points, the thumb and the skin tone.
+- Decision: count what Python's len() counts. It is stricter, simple, and the same in every tool.

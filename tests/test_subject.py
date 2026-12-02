@@ -35,3 +35,12 @@ def test_an_issue_without_a_subject_line_is_a_problem():
     problems = check_subject("Preview: A short preview.\n\nHi {{first_name}},\n")
     assert len(problems) == 1
     assert "missing" in problems[0]
+
+
+def test_length_counts_what_len_counts_so_a_skin_tone_emoji_is_two():
+    # A reader sees 50 characters here, but len() counts 51: the emoji is two code points.
+    subject = "👍🏽 " + "a" * 48
+    assert len(subject) == 51
+    problems = check_subject(issue(f"Subject: {subject}"))
+    assert len(problems) == 1
+    assert "too long" in problems[0]
