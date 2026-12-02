@@ -31,7 +31,7 @@ class Subscriber(BaseModel):
 class Rejected:
     """A row the model refused, and why."""
 
-    line: int
+    line: int | None
     name: str
     field: str
     reason: str
@@ -50,6 +50,35 @@ def validate_rows(path: str) -> tuple[list[Subscriber], list[Rejected]]:
                 name = f"{row.get('first_name', '')} {row.get('last_name', '')}".strip()
                 rejected.append(Rejected(line, name, str(first["loc"][0]), first["msg"]))
     return accepted, rejected
+
+
+OUR_DOMAIN = "@example.com"
+
+
+def our_problems(subscriber: Subscriber, run_date: date) -> list[tuple[str, str]]:
+    """Our own rules, about meaning. The model already checked the shape."""
+    problems: list[tuple[str, str]] = []
+    if not subscriber.email.lower().endswith(OUR_DOMAIN):
+        problems.append(("email", f"not at {OUR_DOMAIN}, so not one of our practice addresses"))
+    if subscriber.joined_on > run_date:
+        problems.append(("joined_on", f"{subscriber.joined_on} is after the run date {run_date}"))
+    return problems
+
+
+def apply_our_rules(
+    subscribers: list[Subscriber], run_date: date
+) -> tuple[list[Subscriber], list[Rejected]]:
+    """Keep the subscribers that pass our own rules; refuse the rest, with the reason."""
+    kept: list[Subscriber] = []
+    refused: list[Rejected] = []
+    for subscriber in subscribers:
+        problems = our_problems(subscriber, run_date)
+        if problems:
+            field, reason = problems[0]
+            refused.append(Rejected(None, subscriber.full_name, field, reason))
+        else:
+            kept.append(subscriber)
+    return kept, refused
 
 
 def read_subscribers(path: str) -> list[Subscriber]:
