@@ -23,3 +23,6 @@ Written before each run. Never changed afterwards.
 - The lowest line in my file is in `joined_on_or_after`, on `date.fromisoformat(...)`.
 - The error does **not** say which row it was. That is a problem for later (step 13).
 - Fix the data, not the code: the code was right to refuse a day that does not exist.
+
+## Step 4: real tests
+- checks.py had 7 asserts, one per behavior → **7 tests** after the move.

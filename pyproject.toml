@@ -5,3 +5,12 @@ description = "Mailroom: a command-line tool for Kettlebird Tea's Steep Club new
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
