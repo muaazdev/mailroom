@@ -10,7 +10,7 @@
 - Keep every change small enough to explain in one sentence.
 
 ## How I learn
-- I am new to Python. I have completed up to 14.5 of https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/ and chapter 14 (https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/) and I update this number as I learn.
+- I am new to Python. I have completed up to 14.6 of https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/ and chapter 14 (https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/) and I update this number as I learn.
 - Write only with what I have learned. If something new would really help, stop and tell me its name in one line. I decide.
 - When the code uses something new, show me that piece first and ask me to predict what it does. Stay quiet while I guess. Then run it, and explain a line only when I ask.
 
@@ -26,3 +26,4 @@
 - Pass Subscriber and Issue objects around, never raw rows or raw text. Only the CSV reader knows the column names.
 - Data from outside goes through the Subscriber model before any code uses it.
 - The model checks the shape. Our own rules check the meaning (only @example.com, never joined after the run date).
+- Report every problem with its line. No traceback for a user's mistake: a missing file or wrong columns is one plain sentence and exit code 2; bad rows are a report and exit code 1.
