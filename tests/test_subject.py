@@ -1,0 +1,37 @@
+from mailroom import check_subject
+
+
+def issue(subject_line):
+    return f"{subject_line}\nPreview: A short preview.\n\nHi {{{{first_name}}}},\n"
+
+
+def test_a_short_subject_has_no_problems():
+    assert check_subject(issue("Subject: The Steep Club opens Monday")) == []
+
+
+def test_a_subject_of_exactly_50_characters_has_no_problems():
+    assert check_subject(issue("Subject: Your Steep Club box ships on Monday with new teas.")) == []
+
+
+def test_a_subject_of_51_characters_is_too_long():
+    problems = check_subject(issue("Subject: Your Steep Club box ships on Monday with fresh teas"))
+    assert len(problems) == 1
+    assert "too long" in problems[0]
+
+
+def test_an_empty_subject_is_a_problem():
+    problems = check_subject(issue("Subject:"))
+    assert len(problems) == 1
+    assert "empty" in problems[0]
+
+
+def test_a_subject_of_only_spaces_is_empty():
+    problems = check_subject(issue("Subject:    "))
+    assert len(problems) == 1
+    assert "empty" in problems[0]
+
+
+def test_an_issue_without_a_subject_line_is_a_problem():
+    problems = check_subject("Preview: A short preview.\n\nHi {{first_name}},\n")
+    assert len(problems) == 1
+    assert "missing" in problems[0]

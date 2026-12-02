@@ -26,3 +26,14 @@ Written before each run. Never changed afterwards.
 
 ## Step 4: real tests
 - checks.py had 7 asserts, one per behavior → **7 tests** after the move.
+
+## Step 5: is this subject line OK?
+| Subject | Expected |
+|---|---|
+| "The Steep Club opens Monday" | no problems |
+| "Your Steep Club box ships on Monday with new teas." (50) | no problems |
+| "Your Steep Club box ships on Monday with fresh teas" (51) | one problem: too long |
+| "" (empty) | one problem: empty |
+| "   " (only spaces) | one problem: empty |
+| no Subject line at all | one problem: missing |
+- If check_subject always returned [], the two "no problems" tests would still pass. Green proves only the cases I wrote.

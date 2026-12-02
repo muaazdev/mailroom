@@ -18,3 +18,4 @@
 - Behaviors first. I give the expected answers, you write them as pytest tests (one per behavior, named for it), show them failing, then write the code. Run them with `uv run pytest`.
 - Never read today's date inside the logic. Pass the run date in. Only the command line reads today's date.
 - When something breaks, show me the full error before changing anything.
+- I decide the test cases and their answers. Never change an expected answer to make a test pass. If you think one is wrong, stop and tell me.
