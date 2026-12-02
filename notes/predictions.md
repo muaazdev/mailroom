@@ -64,3 +64,8 @@ Written before each run. Never changed afterwards.
 ## Step 10: a subscriber is a thing
 - `print(subscriber)` will show `Subscriber(first_name='Ayesha', last_name='Khan', email='ayesha.khan@example.com', group='tea-curious', joined_on=datetime.date(2026, 9, 14), consent='waitlist form')`: @dataclass writes `__repr__` for me.
 - issue-01 has one link, https://kettlebird.example/steep-club. personalize("Ayesha") fills only {{first_name}}.
+
+## Step 11: marketing sent a messy file
+- Accepted by the model: **Maria, Sara, Tom, Ines** (their fields have the right shape).
+- Rejected: **Omar** (no email), **Lena** (empty consent), **Kofi** ("Gift Buyers" is not one of our groups), **Hana** (21/10/2026 is not an ISO date).
+- Turning "Gift Buyers" into gift-buyers: no. Guessing what marketing meant hides the mistake; reject it and let them fix the file.
