@@ -19,8 +19,9 @@ const filePath = String(call?.tool_input?.file_path ?? "");
 const projectDir = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 const relative = path.relative(projectDir, path.resolve(projectDir, filePath)).split(path.sep).join("/");
 
-// An email is a Markdown file in an emails/ folder of a campaign.
-const isEmail = /^campaigns\/[^/]+\/emails\/[^/]+\.md$/.test(relative);
+// An email is a Markdown file in an emails/ folder anywhere under campaigns/
+// (campaigns/<name>/emails/ and campaigns/<name>/groups/<group>/emails/).
+const isEmail = /^campaigns\/.+\/emails\/[^/]+\.md$/.test(relative);
 if (!isEmail) process.exit(0);
 
 const result = spawnSync("mailroom", ["check", filePath], { encoding: "utf8", shell: process.platform === "win32" });
