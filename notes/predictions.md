@@ -136,3 +136,8 @@ Written before each run. Never changed afterwards.
 ## Step 24: after the merge
 - The checks let issue-02 with an `http://` link through: rule 4 only counts links, and our link pattern accepts `https?://`. Nothing says the link must be https.
 - When the https rule arrives, the older test "two links, one of them http://, is one problem" disagrees. That is **my** call, not the code's: an http:// link is a problem of its own, so that issue now has **two** problems. I change the expected answer, on purpose, and the PR says why.
+
+## Step 25: a guard for Claude Code
+- From the hook's JSON the guard needs `tool_name` (which tool; strip the `mcp__resend__` prefix) and `tool_input`: `to`, `cc`, `bcc` for send-email, and each email in `emails` for send-batch-emails. Addresses can be a list, a string, a comma list or `Name <a@b.com>`.
+- sara.ali@gmail.com → exit 2 with a reason; delivered@resend.dev → exit 0; another tool → exit 0.
+- Decision: a tool the guard does not know exits 0. The guard owns the recipient rule only; the studio's send-guard still blocks the list-wide tools itself. JSON it cannot read exits 2, to be safe.
