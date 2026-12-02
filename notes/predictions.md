@@ -69,3 +69,9 @@ Written before each run. Never changed afterwards.
 - Accepted by the model: **Maria, Sara, Tom, Ines** (their fields have the right shape).
 - Rejected: **Omar** (no email), **Lena** (empty consent), **Kofi** ("Gift Buyers" is not one of our groups), **Hana** (21/10/2026 is not an ISO date).
 - Turning "Gift Buyers" into gift-buyers: no. Guessing what marketing meant hides the mistake; reject it and let them fix the file.
+
+## Step 12: what the model let through
+- "Only @example.com" can live in the model: it depends only on the field itself.
+- "Not joined after the run date" cannot: the model sees one row, and the run date is not in the row. It is passed in at run time, so it is our own rule, checked after the model.
+- After both rules, only **Maria and Ines** are accepted.
+- sara.ali@gmail.com passes the model because it *is* a valid email address. Shape, not meaning.
