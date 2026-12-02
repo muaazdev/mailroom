@@ -56,3 +56,7 @@ Written before each run. Never changed afterwards.
 ## Step 8: one file per job
 - Every test file's import line breaks (3 files), because the functions move into modules. Nothing else in the tests should change.
 - The send-date code goes in its own module too (schedule.py).
+
+## Step 9: a date that was really text
+- Prediction: a crash, `TypeError` on `run_date - timedelta(...)`. A crash is better than a wrong answer: a wrong answer goes out silently.
+- Actual: `TypeError: unsupported operand type(s) for -: 'str' and 'datetime.timedelta'`. Before type hints pyright said 0 errors; after, it named the call.

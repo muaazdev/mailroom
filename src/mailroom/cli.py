@@ -8,7 +8,7 @@ from mailroom.schedule import next_send
 from mailroom.subscribers import count_by_group, count_consented, joined_on_or_after, joined_since, read_subscribers
 
 
-def run_check(path):
+def run_check(path: str) -> None:
     with open(path, encoding="utf-8") as file:
         problems = check_issue(file.read())
     if problems:
@@ -18,7 +18,7 @@ def run_check(path):
     print("OK")
 
 
-def show_subscribers(path, run_date, since_days, since):
+def show_subscribers(path: str, run_date: date, since_days: int | None, since: date | None) -> None:
     subscribers = read_subscribers(path)
     if since is not None:
         subscribers = joined_on_or_after(subscribers, since, run_date)
@@ -33,7 +33,7 @@ def show_subscribers(path, run_date, since_days, since):
     print(f"Gave consent: {count_consented(subscribers)}")
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(prog="mailroom")
     commands = parser.add_subparsers(dest="command", required=True)
     subs = commands.add_parser("subscribers", help="count the subscribers")
@@ -47,7 +47,7 @@ def main():
     args = parser.parse_args()
 
     # The only place that reads today's date.
-    run_date = getattr(args, "run_date", None) or date.today()
+    run_date: date = getattr(args, "run_date", None) or date.today()
 
     if args.command == "subscribers":
         show_subscribers("data/subscribers.csv", run_date, args.since_days, args.since)
