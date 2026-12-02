@@ -1,6 +1,7 @@
 """Mailroom: reads the Steep Club subscribers, checks an issue, and sends it."""
+import argparse
 import csv
-import sys
+from datetime import date, timedelta
 
 
 def read_subscribers(path):
@@ -23,20 +24,70 @@ def count_consented(subscribers):
     return len([s for s in subscribers if s["consent"].strip()])
 
 
-def show_subscribers(path):
+def joined_since(subscribers, run_date, days):
+    """Subscribers who joined in the last `days` days, counting the first day."""
+    start = run_date - timedelta(days=days)
+    return joined_on_or_after(subscribers, start, run_date)
+
+
+def joined_on_or_after(subscribers, start, run_date):
+    """Subscribers who joined from `start` to `run_date`, both included."""
+    found = []
+    for subscriber in subscribers:
+        joined = date.fromisoformat(subscriber["joined_on"])
+        if start <= joined <= run_date:
+            found.append(subscriber)
+    return found
+
+
+def first_monday(year, month):
+    day = date(year, month, 1)
+    while day.weekday() != 0:  # Monday is 0
+        day += timedelta(days=1)
+    return day
+
+
+def next_send(run_date):
+    """The first Monday of the month after the run date."""
+    if run_date.month == 12:
+        return first_monday(run_date.year + 1, 1)
+    return first_monday(run_date.year, run_date.month + 1)
+
+
+def show_subscribers(path, run_date, since_days, since):
     subscribers = read_subscribers(path)
-    print(f"Subscribers: {len(subscribers)}")
+    if since is not None:
+        subscribers = joined_on_or_after(subscribers, since, run_date)
+        print(f"Joined since {since}: {len(subscribers)}")
+    elif since_days is not None:
+        subscribers = joined_since(subscribers, run_date, since_days)
+        print(f"Joined in the last {since_days} days: {len(subscribers)}")
+    else:
+        print(f"Subscribers: {len(subscribers)}")
     for group, count in count_by_group(subscribers).items():
         print(f"  {group}: {count}")
     print(f"Gave consent: {count_consented(subscribers)}")
 
 
-def main(args):
-    if args and args[0] == "subscribers":
-        show_subscribers("data/subscribers.csv")
-    else:
-        print("Usage: uv run mailroom.py subscribers")
+def main():
+    parser = argparse.ArgumentParser(prog="mailroom")
+    commands = parser.add_subparsers(dest="command", required=True)
+    subs = commands.add_parser("subscribers", help="count the subscribers")
+    subs.add_argument("--since-days", type=int)
+    subs.add_argument("--since", type=date.fromisoformat)
+    subs.add_argument("--run-date", type=date.fromisoformat)
+    send = commands.add_parser("next-send", help="the next send date")
+    send.add_argument("--run-date", type=date.fromisoformat)
+    args = parser.parse_args()
+
+    # The only place that reads today's date.
+    run_date = args.run_date or date.today()
+
+    if args.command == "subscribers":
+        show_subscribers("data/subscribers.csv", run_date, args.since_days, args.since)
+    elif args.command == "next-send":
+        print(next_send(run_date))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

@@ -12,3 +12,8 @@ Written before each run. Never changed afterwards.
 - 8 in each group: tea-curious 8, gift-buyers 8, daily-drinkers 8.
 - All 24 gave consent (every consent cell says "waitlist form").
 - A file ending in an empty line: csv.DictReader skips blank lines, so still 24.
+
+## Step 2: who is new, and when do we send?
+- Run date 2026-11-20. "The last 30 days" starts on 2026-10-21 and **includes** it: someone who joined on 21 October counts.
+- By hand: Amara 10-21, Noah 10-28, Zainab 11-03, Mateo 11-09, Elif 11-14, Yusuf 11-17, Kwame 11-19 → **7**.
+- First Monday of December 2026: **2026-12-07** (1 December is a Tuesday). The send after that: **2027-01-04**.
