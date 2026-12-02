@@ -10,7 +10,7 @@
 - Keep every change small enough to explain in one sentence.
 
 ## How I learn
-- I am new to Python. I have completed up to 14.9 of https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/ and chapter 14 (https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/) and I update this number as I learn.
+- I am new to Python. I have completed up to 15.1 of https://agentfactory.panaversity.org/building-ai-workers/programming-fundamentals/ chapter 14 (https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/) and chapter 15 (https://agentfactory.panaversity.org/building-ai-workers/code-review/) and I update this number as I learn.
 - Write only with what I have learned. If something new would really help, stop and tell me its name in one line. I decide.
 - When the code uses something new, show me that piece first and ask me to predict what it does. Stay quiet while I guess. Then run it, and explain a line only when I ask.
 
@@ -33,3 +33,6 @@
 - Send with a limit on how many at once (`--at-once`). Results keep the plan's order.
 - Retry only what can succeed later (no connection, a timeout, 429, 5xx), at most 3 tries with growing waits. Every send has an idempotency key made from the issue and the recipient.
 - Mailroom sends with httpx, not the resend SDK: we need async with a limit, our own retries and our guards in one place (docs/sdk-notes.md).
+
+## How we ship
+- Every change goes on a branch and arrives as a pull request. Nothing is pushed straight to main.

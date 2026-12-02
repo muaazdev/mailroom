@@ -20,6 +20,7 @@ class PlanEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     to: EmailStr
+    group: str | None = None
     subject: Subject
     text: Annotated[str, StringConstraints(min_length=1)]
 
@@ -50,7 +51,7 @@ def fill(issue: Issue, subscriber: Subscriber) -> str:
 
 def build_plan(issue_path: str, issue: Issue, subscribers: list[Subscriber], run_date: date) -> Plan:
     subject = issue.subject or ""
-    entries = [PlanEntry(to=s.email, subject=subject, text=fill(issue, s)) for s in subscribers]
+    entries = [PlanEntry(to=s.email, group=s.group, subject=subject, text=fill(issue, s)) for s in subscribers]
     return Plan(issue=issue_path, run_date=run_date, entries=entries)
 
 
