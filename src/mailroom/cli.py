@@ -3,10 +3,8 @@ import argparse
 import sys
 from datetime import date
 
-import httpx
-
 from mailroom.checks import check_issue
-from mailroom.client import MailClient, not_running
+from mailroom.client import MailClient
 from mailroom.errors import MailroomError, Problem
 from mailroom.issue import Issue
 from mailroom.plan import Plan, build_plan, read_plan, write_plan
@@ -125,16 +123,19 @@ def cmd_send_one(args: argparse.Namespace, run_date: date) -> int:
         for problem in problems:
             print(problem, file=sys.stderr)
         return 1
-    settings = api_settings()
-    client = MailClient(settings)
+    client = MailClient(api_settings())
     text = issue.personalize("Friend")
-    try:
-        sent = client.send(args.to, issue.subject or "", text)
-        print(f"Sent: status {sent.status_code}, id {sent.id}")
-        email = client.get(sent.id)
-    except httpx.ConnectError:
-        raise not_running(settings) from None
+    subject: str = (issue.subject or "") if args.subject is None else args.subject
+    sent = client.send(args.to, subject, text)
+    print(f"Sent: status {sent.status_code}, id {sent.id}")
+    email = client.get(sent.id)
     print(f"Server says: {email.get('last_event') or email.get('status')}, created at {email.get('created_at')}")
+    return 0
+
+
+def cmd_get(args: argparse.Namespace, run_date: date) -> int:
+    email = MailClient(api_settings()).get(args.id)
+    print(f"{email.get('id')}: to {', '.join(email.get('to', []))}, {email.get('last_event')}")
     return 0
 
 
@@ -178,7 +179,12 @@ def build_parser() -> argparse.ArgumentParser:
     one = command("send-one", "send one email to the practice server")
     one.add_argument("issue")
     one.add_argument("--to", required=True)
+    one.add_argument("--subject", help="send with this subject instead of the issue's (for testing)")
     one.set_defaults(run=cmd_send_one)
+
+    get = command("get", "fetch one email from the server by its id")
+    get.add_argument("id")
+    get.set_defaults(run=cmd_get)
     return parser
 
 
