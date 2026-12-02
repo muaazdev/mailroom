@@ -171,7 +171,7 @@ def main():
     args = parser.parse_args()
 
     # The only place that reads today's date.
-    run_date = args.run_date or date.today()
+    run_date = getattr(args, "run_date", None) or date.today()
 
     if args.command == "subscribers":
         show_subscribers("data/subscribers.csv", run_date, args.since_days, args.since)
