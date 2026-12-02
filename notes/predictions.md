@@ -122,3 +122,6 @@ Written before each run. Never changed afterwards.
 ## Step 20: evidence, not "done"
 - New rule: the preview must not repeat the subject.
 - Tests catch: a preview equal to the subject, or one that starts with the whole subject. The type checker catches: nothing about this rule (both are `str | None`). Only a person catches: a preview that says the same thing in other words.
+
+## Step 21: checks that block
+- A PR that only gives the issue a 56-character subject: the `checks` job fails at "Check every issue" (`Subject: too long, 56 characters (limit 50).`), and with main protected GitHub will **not** allow the merge.
