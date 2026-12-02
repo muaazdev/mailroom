@@ -1,13 +1,19 @@
-"""The subscribers: the model every row must pass, reading, and counting."""
+"""The subscribers: the model every row must pass, our own rules, reading, and counting."""
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, ValidationError
 
+from mailroom.errors import MailroomError, Problem
+
 Group = Literal["tea-curious", "gift-buyers", "daily-drinkers"]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+COLUMNS = ["first_name", "last_name", "email", "group", "joined_on", "consent"]
+OUR_DOMAIN = "@example.com"
+
+Rejected = Problem  # the name used in steps 11 and 12
 
 
 class Subscriber(BaseModel):
@@ -28,31 +34,30 @@ class Subscriber(BaseModel):
 
 
 @dataclass
-class Rejected:
-    """A row the model refused, and why."""
+class Loaded:
+    """What reading a file gives back: the good subscribers and every problem."""
 
-    line: int | None
-    name: str
-    field: str
-    reason: str
+    good: list[Subscriber] = field(default_factory=lambda: list[Subscriber]())
+    problems: list[Problem] = field(default_factory=lambda: list[Problem]())
 
 
-def validate_rows(path: str) -> tuple[list[Subscriber], list[Rejected]]:
-    """Every row through the model: the accepted subscribers and the rejected rows."""
-    accepted: list[Subscriber] = []
-    rejected: list[Rejected] = []
-    with open(path, encoding="utf-8", newline="") as file:
-        for line, row in enumerate(csv.DictReader(file), start=2):
-            try:
-                accepted.append(Subscriber.model_validate(row))
-            except ValidationError as error:
-                first = error.errors()[0]
-                name = f"{row.get('first_name', '')} {row.get('last_name', '')}".strip()
-                rejected.append(Rejected(line, name, str(first["loc"][0]), first["msg"]))
-    return accepted, rejected
+def _rows(path: str) -> list[tuple[int, dict[str, str]]]:
+    """The rows with their line numbers. Stops everything if the file or its columns are wrong."""
+    try:
+        with open(path, encoding="utf-8", newline="") as file:
+            reader = csv.DictReader(file)
+            if reader.fieldnames != COLUMNS:
+                raise MailroomError(
+                    f"{path} has the wrong columns: expected {', '.join(COLUMNS)}, "
+                    f"found {', '.join(reader.fieldnames or [])}."
+                )
+            return [(line, row) for line, row in enumerate(reader, start=2)]
+    except FileNotFoundError:
+        raise MailroomError(f"No such file: {path}") from None
 
 
-OUR_DOMAIN = "@example.com"
+def _name(row: dict[str, str]) -> str:
+    return f"{row.get('first_name', '')} {row.get('last_name', '')}".strip()
 
 
 def our_problems(subscriber: Subscriber, run_date: date) -> list[tuple[str, str]]:
@@ -65,28 +70,58 @@ def our_problems(subscriber: Subscriber, run_date: date) -> list[tuple[str, str]
     return problems
 
 
-def apply_our_rules(
-    subscribers: list[Subscriber], run_date: date
-) -> tuple[list[Subscriber], list[Rejected]]:
+def load_subscribers(path: str, run_date: date, strict: bool = False) -> Loaded:
+    """Every row through the model, then through our own rules. Every problem is kept."""
+    loaded = Loaded()
+    for line, row in _rows(path):
+        try:
+            subscriber = Subscriber.model_validate(row)
+        except ValidationError as error:
+            for e in error.errors():
+                loaded.problems.append(Problem(line, _name(row), str(e["loc"][0]), e["msg"]))
+        else:
+            ours = our_problems(subscriber, run_date)
+            for name, reason in ours:
+                loaded.problems.append(Problem(line, subscriber.full_name, name, reason))
+            if not ours:
+                loaded.good.append(subscriber)
+        if strict and loaded.problems:
+            break
+    return loaded
+
+
+def validate_rows(path: str) -> tuple[list[Subscriber], list[Problem]]:
+    """The model only: the rows it accepts, and the rows it rejects (first problem each)."""
+    accepted: list[Subscriber] = []
+    rejected: list[Problem] = []
+    for line, row in _rows(path):
+        try:
+            accepted.append(Subscriber.model_validate(row))
+        except ValidationError as error:
+            first = error.errors()[0]
+            rejected.append(Problem(line, _name(row), str(first["loc"][0]), first["msg"]))
+    return accepted, rejected
+
+
+def apply_our_rules(subscribers: list[Subscriber], run_date: date) -> tuple[list[Subscriber], list[Problem]]:
     """Keep the subscribers that pass our own rules; refuse the rest, with the reason."""
     kept: list[Subscriber] = []
-    refused: list[Rejected] = []
+    refused: list[Problem] = []
     for subscriber in subscribers:
         problems = our_problems(subscriber, run_date)
         if problems:
-            field, reason = problems[0]
-            refused.append(Rejected(None, subscriber.full_name, field, reason))
+            name, reason = problems[0]
+            refused.append(Problem(None, subscriber.full_name, name, reason))
         else:
             kept.append(subscriber)
     return kept, refused
 
 
 def read_subscribers(path: str) -> list[Subscriber]:
-    """Read our own subscribers file, where every row must be good."""
+    """Our own file, model only. Any bad row stops everything."""
     accepted, rejected = validate_rows(path)
     if rejected:
-        bad = rejected[0]
-        raise ValueError(f"{path} line {bad.line}: {bad.field}: {bad.reason}")
+        raise MailroomError(f"{path}: {rejected[0]}")
     return accepted
 
 
