@@ -60,3 +60,7 @@ Written before each run. Never changed afterwards.
 ## Step 9: a date that was really text
 - Prediction: a crash, `TypeError` on `run_date - timedelta(...)`. A crash is better than a wrong answer: a wrong answer goes out silently.
 - Actual: `TypeError: unsupported operand type(s) for -: 'str' and 'datetime.timedelta'`. Before type hints pyright said 0 errors; after, it named the call.
+
+## Step 10: a subscriber is a thing
+- `print(subscriber)` will show `Subscriber(first_name='Ayesha', last_name='Khan', email='ayesha.khan@example.com', group='tea-curious', joined_on=datetime.date(2026, 9, 14), consent='waitlist form')`: @dataclass writes `__repr__` for me.
+- issue-01 has one link, https://kettlebird.example/steep-club. personalize("Ayesha") fills only {{first_name}}.
