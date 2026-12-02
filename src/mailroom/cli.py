@@ -7,6 +7,7 @@ from mailroom.checks import check_issue
 from mailroom.issue import Issue
 from mailroom.schedule import next_send
 from mailroom.subscribers import (
+    apply_our_rules,
     count_by_group,
     count_consented,
     joined_on_or_after,
@@ -40,12 +41,15 @@ def show_subscribers(path: str, run_date: date, since_days: int | None, since: d
     print(f"Gave consent: {count_consented(subscribers)}")
 
 
-def run_import(path: str) -> None:
+def run_import(path: str, run_date: date) -> None:
     accepted, rejected = validate_rows(path)
+    accepted, refused = apply_our_rules(accepted, run_date)
+    rejected += refused
     for subscriber in accepted:
         print(f"accepted  {subscriber.full_name} <{subscriber.email}>")
     for row in rejected:
-        print(f"rejected  line {row.line}  {row.name}: {row.field}: {row.reason}")
+        where = f"line {row.line}  " if row.line else ""
+        print(f"rejected  {where}{row.name}: {row.field}: {row.reason}")
     print(f"{len(accepted)} accepted, {len(rejected)} rejected")
 
 
@@ -62,6 +66,7 @@ def main() -> None:
     check.add_argument("issue")
     imp = commands.add_parser("import", help="check a file of new sign-ups")
     imp.add_argument("file")
+    imp.add_argument("--run-date", type=date.fromisoformat)
     args = parser.parse_args()
 
     # The only place that reads today's date.
@@ -74,4 +79,4 @@ def main() -> None:
     elif args.command == "check":
         run_check(args.issue)
     elif args.command == "import":
-        run_import(args.file)
+        run_import(args.file, run_date)
