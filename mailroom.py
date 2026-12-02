@@ -54,6 +54,29 @@ def next_send(run_date):
     return first_monday(run_date.year, run_date.month + 1)
 
 
+SUBJECT_LIMIT = 50
+
+
+def find_line(issue_text, label):
+    """The text after `label:` on the first line that starts with it, or None."""
+    for line in issue_text.splitlines():
+        if line.startswith(label + ":"):
+            return line[len(label) + 1:].strip()
+    return None
+
+
+def check_subject(issue_text):
+    """Problems with the subject line. An empty list means it is fine."""
+    subject = find_line(issue_text, "Subject")
+    if subject is None:
+        return ["Subject: missing. The issue must start with a Subject: line."]
+    if subject == "":
+        return ["Subject: empty."]
+    if len(subject) > SUBJECT_LIMIT:
+        return [f"Subject: too long, {len(subject)} characters (limit {SUBJECT_LIMIT})."]
+    return []
+
+
 def show_subscribers(path, run_date, since_days, since):
     subscribers = read_subscribers(path)
     if since is not None:
