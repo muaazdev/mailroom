@@ -114,3 +114,7 @@ Written before each run. Never changed afterwards.
 - Found in resend 2.56.2: no retry anywhere; `RequestsClient(timeout: int = 30)`. It reads RESEND_API_URL once, at import time, and has no localhost guard of its own.
 - Without an idempotency key, a retry after a timeout can send twice: the first request may have reached the server even though we never saw the answer.
 - Decision: Mailroom keeps **httpx**. We need async sending with a limit, our own retries, and our guards in one place; the SDK's send is synchronous and adds nothing we use.
+
+## Step 19: your first pull request
+- Files the report touches: src/mailroom/report.py (new), plan.py (each entry needs its group), cli.py (write sent.json, the report command), tests/test_report.py, AGENTS.md, notes/predictions.md.
+- After a send to all 24, the report says 8 per group and no failures.
