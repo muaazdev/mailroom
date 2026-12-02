@@ -75,3 +75,13 @@ Written before each run. Never changed afterwards.
 - "Not joined after the run date" cannot: the model sees one row, and the run date is not in the row. It is passed in at run time, so it is our own rule, checked after the model.
 - After both rules, only **Maria and Ines** are accepted.
 - sara.ali@gmail.com passes the model because it *is* a valid email address. Shape, not meaning.
+
+## Step 13: one bad row, 999 good ones
+| Problem | Decision |
+|---|---|
+| no file | stop everything (exit 2) |
+| wrong columns | stop everything (exit 2): no row can be trusted |
+| a bad date in one row | report and carry on (exit 1 at the end) |
+| a Gmail address | report and carry on |
+| an issue with two links | report and carry on (the check lists every problem) |
+- new-signups.csv with run date 2026-11-20: **2 good, 6 problems**, each with its line.
