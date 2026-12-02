@@ -22,9 +22,11 @@ jobs:
         run: uv run pytest -q
 
       - name: Types
+        if: ${{ !cancelled() }}
         run: uv run pyright
 
       - name: Check every issue
+        if: ${{ !cancelled() }}
         run: |
           status=0
           for issue in issues/*.md; do
