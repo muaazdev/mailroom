@@ -132,7 +132,3 @@ Written before each run. Never changed afterwards.
 ## Step 23: a person for risky changes
 - Could do real harm if wrong: client.py (guards, the request), sender.py (who gets what, retries), settings.py (the address and the key), and later guard.py. Also .github/, which decides what may merge.
 - Low risk: issues/, docs/, notes/.
-
-## Step 24: after the merge
-- The checks let issue-02 with an `http://` link through: rule 4 only counts links, and our link pattern accepts `https?://`. Nothing says the link must be https.
-- When the https rule arrives, the older test "two links, one of them http://, is one problem" disagrees. That is **my** call, not the code's: an http:// link is a problem of its own, so that issue now has **two** problems. I change the expected answer, on purpose, and the PR says why.
