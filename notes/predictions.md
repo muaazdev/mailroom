@@ -102,3 +102,9 @@ Written before each run. Never changed afterwards.
 - An unknown id: **404** `{"statusCode":404,"name":"not_found","message":"Email not found"}`.
 - Server switched off: no status code at all, `httpx.ConnectError` (connection refused).
 - The real service with a wrong key: **401**. Never retried: the same key will fail the same way.
+
+## Step 17: twenty-four at once, five at a time
+- One by one, 0.3 s each: 24 × 0.3 = **about 7.2 s**.
+- Five at a time: ceil(24 / 5) = 5 rounds × 0.3 = **about 1.5 s**.
+- --at-once 1 is the same as one by one (~7.2 s). --at-once 24: one round, **about 0.3 s**.
+- With no limit and 10,000 subscribers we would open 10,000 requests at once: the server (or our machine) says no.
