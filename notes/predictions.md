@@ -128,3 +128,7 @@ Written before each run. Never changed afterwards.
 
 ## Step 22: a reviewer that reads your rules
 - Rules no test can catch: never change an expected answer; no real addresses in new data or docs; the key never in the code; only cli.py prints (a test could, but none does); evidence in the PR; one change per PR.
+
+## Step 23: a person for risky changes
+- Could do real harm if wrong: client.py (guards, the request), sender.py (who gets what, retries), settings.py (the address and the key), and later guard.py. Also .github/, which decides what may merge.
+- Low risk: issues/, docs/, notes/.

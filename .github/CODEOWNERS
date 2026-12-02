@@ -1,0 +1,12 @@
+# Step 23: a person approves the risky code. Everything else needs only the checks.
+# Replace @muaazdev with your classmate's GitHub handle once they are a collaborator
+# (you cannot approve your own pull request).
+
+# The sending code: it can email the wrong people.
+/src/mailroom/client.py    @muaazdev
+/src/mailroom/sender.py    @muaazdev
+/src/mailroom/settings.py  @muaazdev
+/src/mailroom/guard.py     @muaazdev
+
+# What decides who may merge.
+/.github/                  @muaazdev
