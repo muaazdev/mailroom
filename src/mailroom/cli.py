@@ -1,6 +1,8 @@
 """The command line. The only module that prints, or reads today's date."""
 import argparse
+import asyncio
 import sys
+import time
 from datetime import date
 
 from mailroom.checks import check_issue
@@ -9,6 +11,7 @@ from mailroom.errors import MailroomError, Problem
 from mailroom.issue import Issue
 from mailroom.plan import Plan, build_plan, read_plan, write_plan
 from mailroom.schedule import next_send
+from mailroom.sender import send_plan
 from mailroom.settings import api_settings
 from mailroom.subscribers import (
     Subscriber,
@@ -113,7 +116,14 @@ def cmd_send(args: argparse.Namespace, run_date: date) -> int:
         if args.from_plan:
             print(f"Plan OK: {len(plan.entries)} emails for {plan.run_date}")
         return 0
-    raise MailroomError("Sending is not built yet. Use --dry-run.")
+    started = time.perf_counter()
+    results = asyncio.run(send_plan(plan, api_settings(), args.at_once, args.latency))
+    seconds = time.perf_counter() - started
+    failed = [r for r in results if not r.ok]
+    print(f"Sent {len(results) - len(failed)} of {len(results)} in {seconds:.1f} s ({args.at_once} at a time)")
+    for result in failed:
+        print(f"  failed: {result.to}: {result.error}", file=sys.stderr)
+    return 1 if failed else 0
 
 
 def cmd_send_one(args: argparse.Namespace, run_date: date) -> int:
@@ -174,6 +184,8 @@ def build_parser() -> argparse.ArgumentParser:
     send.add_argument("--dry-run", action="store_true", help="write the plan, send nothing")
     send.add_argument("--plan", default=PLAN, help="where to write the plan")
     send.add_argument("--subscribers", default=SUBSCRIBERS)
+    send.add_argument("--latency", type=float, default=0.0, help="seconds to wait before each request")
+    send.add_argument("--at-once", type=int, default=1, help="how many requests may run at the same time")
     send.set_defaults(run=cmd_send)
 
     one = command("send-one", "send one email to the practice server")
