@@ -1,0 +1,39 @@
+from pathlib import Path
+
+from mailroom import check_issue
+
+ISSUE = Path("issues/issue-01.md").read_text(encoding="utf-8")
+PREVIEW_91 = "Preview: " + "a" * 91
+
+
+def test_issue_01_follows_every_rule():
+    assert check_issue(ISSUE) == []
+
+
+def test_a_preview_of_91_characters_is_one_problem():
+    text = ISSUE.replace(ISSUE.splitlines()[1], PREVIEW_91)
+    problems = check_issue(text)
+    assert len(problems) == 1
+    assert "Preview" in problems[0]
+
+
+def test_no_first_name_greeting_is_one_problem():
+    problems = check_issue(ISSUE.replace("Hi {{first_name}},", "Hi there,"))
+    assert len(problems) == 1
+    assert "first_name" in problems[0]
+
+
+def test_two_links_is_one_problem_even_if_one_is_http():
+    text = ISSUE.replace(
+        "[Join The Steep Club](https://kettlebird.example/steep-club)",
+        "[Join The Steep Club](https://kettlebird.example/steep-club)\n[Our teas](http://kettlebird.example/teas)",
+    )
+    problems = check_issue(text)
+    assert len(problems) == 1
+    assert "link" in problems[0]
+
+
+def test_no_footer_and_no_greeting_are_two_problems():
+    text = ISSUE.replace("Hi {{first_name}},", "Hello,")
+    text = text.split("You're getting this because")[0]
+    assert len(check_issue(text)) == 2

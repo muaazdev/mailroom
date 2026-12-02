@@ -37,3 +37,13 @@ Written before each run. Never changed afterwards.
 | "   " (only spaces) | one problem: empty |
 | no Subject line at all | one problem: missing |
 - If check_subject always returned [], the two "no problems" tests would still pass. Green proves only the cases I wrote.
+
+## Step 6: the rest of the rules
+| Case | Expected |
+|---|---|
+| issues/issue-01.md | no problems |
+| a preview of 91 characters | one problem |
+| no `{{first_name}}` in the body | one problem |
+| two links (one of them `http://`) | one problem: an http:// link still counts as a link |
+| no footer, and no greeting | two problems |
+- `{{unsubscribe_url}}` is not a link: a link is written `[text](http...)`.
