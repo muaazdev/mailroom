@@ -85,3 +85,9 @@ Written before each run. Never changed afterwards.
 | a Gmail address | report and carry on |
 | an issue with two links | report and carry on (the check lists every problem) |
 - new-signups.csv with run date 2026-11-20: **2 good, 6 problems**, each with its line.
+
+## Step 14: see the send before it happens
+- JSON has no dates: the run date will be text, `"2026-12-07"` (ISO format), and turned back into a date when read.
+- {{company_address}} → `12 Leaf Lane, Portland, OR 97201`. {{unsubscribe_url}} → `https://kettlebird.example/unsubscribe`.
+- 24 entries; the first goes to ayesha.khan@example.com and says "Hi Ayesha". An issue that fails the check writes no plan.
+- json.dumps on a date raises `TypeError: Object of type date is not JSON serializable`.
